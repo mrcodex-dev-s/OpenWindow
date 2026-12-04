@@ -1,0 +1,9 @@
+name = "openwindow-api"
+main = "src/index.ts"
+compatibility_date = "2025-03-20"
+workers_dev = true
+
+[vars]
+APP_ENV = "development"
+
+# D1 and R2 bindings will be added after creating the Cloudflare resources.
