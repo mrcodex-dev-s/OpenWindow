@@ -1,0 +1,11 @@
+# OpenWindow
+
+A modern social networking platform. This repository is a pnpm monorepo.
+
+## Project principles
+
+- Secure-by-default authentication and authorization
+- Server-side input validation
+- Privacy-first user experience
+- Accessible light and dark themes
+- Tested, documented incremental development
