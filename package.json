@@ -1,0 +1,16 @@
+{
+  "name": "openwindow",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @openwindow/web --filter @openwindow/api dev",
+    "dev:web": "pnpm --filter @openwindow/web dev",
+    "dev:api": "pnpm --filter @openwindow/api dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r typecheck"
+  }
+}
