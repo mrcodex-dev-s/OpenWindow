@@ -20,11 +20,16 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Generate npm lockfile
+      - name: Generate package-lock.json
         run: npm install --package-lock-only --ignore-scripts
 
       - name: Validate lockfile
         run: npm ci --ignore-scripts
+
+      - name: Verify lockfile
+        run: |
+          test -s package-lock.json
+          npm ls --all
 
       - name: Commit lockfile
         run: |
@@ -34,7 +39,7 @@ jobs:
           git add package-lock.json
 
           if git diff --cached --quiet; then
-            echo "No lockfile changes detected."
+            echo "No changes to commit"
           else
             git commit -m "chore: generate npm workspace lockfile"
             git push
