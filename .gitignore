@@ -31,3 +31,9 @@ pnpm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+# OpenNext
+.open-next/
+
+# Wrangler generated files
+worker-configuration.d.ts
+cloudflare-env.d.ts
