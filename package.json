@@ -1,3 +1,4 @@
+
 {
   "name": "openwindow",
   "version": "1.0.0",
@@ -11,7 +12,9 @@
     "build": "npm run build --workspace=@openwindow/web",
     "lint": "npm run lint --workspace=@openwindow/web",
     "typecheck": "npm run typecheck --workspace=@openwindow/web",
-    "clean": "rm -rf apps/web/.next"
+    "cf:build": "npm run cf:build --workspace=@openwindow/web",
+    "cf:deploy": "npm run cf:deploy --workspace=@openwindow/web",
+    "cf:preview": "npm run cf:preview --workspace=@openwindow/web"
   },
   "engines": {
     "node": ">=22"
