@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Home,
   Compass,
@@ -11,7 +12,6 @@ import {
   Bookmark,
   Settings,
   Search,
-  Plus,
   Image,
   Smile,
   MoreHorizontal,
@@ -71,19 +71,26 @@ const suggestions = [
   { name: "Developers Hub", members: "6.7K members", initials: "DH" },
 ];
 
+const navigation = [
+  { label: "Home", icon: Home, href: "/home" },
+  { label: "Explore", icon: Compass, href: "/explore" },
+  { label: "Communities", icon: Users, href: "/communities" },
+  { label: "Messages", icon: MessageCircle, href: "/messages" },
+  { label: "Notifications", icon: Bell, href: "/notifications" },
+  { label: "Bookmarks", icon: Bookmark, href: "/bookmarks" },
+];
+
 export default function HomePage() {
-  const [activeTab, setActiveTab] = useState("Home");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [postText, setPostText] = useState("");
   const [liked, setLiked] = useState<number[]>([]);
   const [following, setFollowing] = useState<string[]>([]);
-
   const [feed, setFeed] = useState(posts);
 
   function createPost() {
     if (!postText.trim()) return;
 
-    setFeed([
+    setFeed((current) => [
       {
         id: Date.now(),
         name: "You",
@@ -97,7 +104,7 @@ export default function HomePage() {
         shares: 0,
         color: "bg-neutral-200 text-neutral-700",
       },
-      ...feed,
+      ...current,
     ]);
 
     setPostText("");
@@ -111,188 +118,215 @@ export default function HomePage() {
     );
   }
 
-  const navigation = [
-    { label: "Home", icon: Home },
-    { label: "Explore", icon: Compass },
-    { label: "Communities", icon: Users },
-    { label: "Messages", icon: MessageCircle },
-    { label: "Notifications", icon: Bell },
-    { label: "Bookmarks", icon: Bookmark },
-  ];
+  function toggleFollow(name: string) {
+    setFollowing((current) =>
+      current.includes(name)
+        ? current.filter((item) => item !== name)
+        : [...current, name]
+    );
+  }
 
   return (
-    <main className="min-h-screen bg-[#fafafa] text-neutral-900">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 backdrop-blur">
+    <main className="min-h-screen bg-background text-foreground">
+
+      {/* HEADER */}
+      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-6 px-4 sm:px-6">
+
           <button
             onClick={() => setMobileMenu(!mobileMenu)}
-            className="rounded-lg p-2 hover:bg-neutral-100 lg:hidden"
+            className="rounded-lg p-2 hover:bg-surface-hover lg:hidden"
             aria-label="Toggle navigation"
           >
             {mobileMenu ? <X size={22} /> : <Menu size={22} />}
           </button>
 
-          <a href="/" className="flex shrink-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black text-lg font-bold text-white">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-lg font-bold text-background">
               O
             </div>
             <span className="text-xl font-bold tracking-tight">
               OpenWindow
             </span>
-          </a>
+          </Link>
 
-          <div className="relative mx-auto hidden w-full max-w-md md:block">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            <input
-              type="search"
-              placeholder="Search OpenWindow..."
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-neutral-400 focus:bg-white"
-            />
-          </div>
+          <Link
+            href="/search"
+            className="relative mx-auto hidden w-full max-w-md md:block"
+          >
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <div className="w-full rounded-xl border border-border bg-surface py-2.5 pl-10 pr-4 text-sm text-muted">
+              Search OpenWindow...
+            </div>
+          </Link>
 
           <div className="ml-auto flex items-center gap-3">
-            <button
-              className="relative rounded-xl p-2.5 hover:bg-neutral-100"
+
+            <Link
+              href="/notifications"
+              className="relative rounded-xl p-2.5 hover:bg-surface-hover"
               aria-label="Notifications"
             >
               <Bell size={20} />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />
-            </button>
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-background" />
+            </Link>
 
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-xs font-semibold text-white">
+            <Link
+              href="/profile"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-xs font-semibold text-background"
+            >
               YO
-            </div>
+            </Link>
+
           </div>
         </div>
       </header>
 
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
 
-        {/* Sidebar */}
+        {/* LEFT SIDEBAR */}
         <aside
-          className={`fixed bottom-0 left-0 top-16 z-30 w-72 border-r border-neutral-200 bg-white p-4 transition-transform lg:sticky lg:top-16 lg:block lg:h-[calc(100vh-64px)] lg:w-auto lg:translate-x-0 ${
+          className={`fixed bottom-0 left-0 top-16 z-30 w-72 border-r border-border bg-background p-4 transition-transform lg:sticky lg:top-16 lg:block lg:h-[calc(100vh-64px)] lg:w-auto lg:translate-x-0 ${
             mobileMenu ? "translate-x-0" : "-translate-x-full"
           }`}
         >
+
           <div className="space-y-1">
             {navigation.map((item) => {
               const Icon = item.icon;
-              const active = activeTab === item.label;
+              const active = item.label === "Home";
 
               return (
-                <button
-                  key={item.label}
-                  onClick={() => {
-                    setActiveTab(item.label);
-                    setMobileMenu(false);
-                  }}
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenu(false)}
                   className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
                     active
-                      ? "bg-neutral-900 text-white"
-                      : "text-neutral-600 hover:bg-neutral-100 hover:text-black"
+                      ? "bg-foreground text-background"
+                      : "text-muted hover:bg-surface-hover hover:text-foreground"
                   }`}
                 >
                   <Icon size={19} />
                   {item.label}
-                </button>
+                </Link>
               );
             })}
           </div>
 
-          <div className="my-6 border-t border-neutral-100" />
+          <div className="my-6 border-t border-border" />
 
-          <p className="px-4 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+          <p className="px-4 text-xs font-semibold uppercase tracking-wider text-muted">
             Personal
           </p>
 
-          <button className="mt-3 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-neutral-600 hover:bg-neutral-100">
+          <Link
+            href="/settings"
+            className="mt-3 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-muted hover:bg-surface-hover"
+          >
             <Settings size={19} />
             Settings
-          </button>
+          </Link>
 
-          <div className="absolute bottom-5 left-4 right-4 hidden rounded-2xl bg-neutral-950 p-4 text-white lg:block">
-            <Sparkles size={20} className="mb-3 text-neutral-300" />
-            <p className="text-sm font-semibold">Your world. Your voice.</p>
-            <p className="mt-2 text-xs leading-5 text-neutral-400">
+          <div className="absolute bottom-5 left-4 right-4 hidden rounded-2xl bg-foreground p-4 text-background lg:block">
+            <Sparkles size={20} className="mb-3" />
+            <p className="text-sm font-semibold">
+              Your world. Your voice.
+            </p>
+            <p className="mt-2 text-xs leading-5 opacity-60">
               Discover ideas and connect with people.
             </p>
           </div>
         </aside>
 
-        {/* Main feed */}
-        <section className="min-w-0 border-x border-neutral-200 px-4 py-6 sm:px-6 lg:px-8">
+        {/* MAIN FEED */}
+        <section className="min-w-0 border-x border-border px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-6">
 
           <div className="mb-6 flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">
-                {activeTab === "Home" ? "Your Feed" : activeTab}
+                Your Feed
               </h1>
-              <p className="mt-1 text-sm text-neutral-500">
-                Discover what's happening around you.
+              <p className="mt-1 text-sm text-muted">
+                Discover what&apos;s happening around you.
               </p>
             </div>
 
-            <button className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium hover:bg-neutral-50">
+            <button className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium hover:bg-surface-hover">
               <TrendingUp size={15} />
               Latest
             </button>
           </div>
 
-          {/* Composer */}
-          <div className="mb-6 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+          {/* POST COMPOSER */}
+          <div className="mb-6 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+
             <div className="flex gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-xs font-bold text-white">
+              <Link
+                href="/profile"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background"
+              >
                 YO
-              </div>
+              </Link>
 
               <div className="min-w-0 flex-1">
+
                 <textarea
                   value={postText}
                   onChange={(event) => setPostText(event.target.value)}
                   placeholder="What's happening in your world?"
                   rows={3}
-                  className="w-full resize-none bg-transparent py-2 text-sm outline-none placeholder:text-neutral-400"
+                  maxLength={1000}
+                  className="w-full resize-none bg-transparent py-2 text-sm outline-none placeholder:text-muted"
                 />
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3">
-                  <div className="flex items-center gap-1 text-neutral-400">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+
+                  <div className="flex items-center gap-1 text-muted">
                     <button
-                      className="rounded-lg p-2 hover:bg-neutral-100"
+                      className="rounded-lg p-2 hover:bg-surface-hover"
                       aria-label="Add image"
                     >
                       <Image size={19} />
                     </button>
+
                     <button
-                      className="rounded-lg p-2 hover:bg-neutral-100"
+                      className="rounded-lg p-2 hover:bg-surface-hover"
                       aria-label="Add emoji"
                     >
                       <Smile size={19} />
                     </button>
-                    <span className="ml-2 text-xs">Share something meaningful</span>
+
+                    <span className="ml-2 text-xs">
+                      Share something meaningful
+                    </span>
                   </div>
 
                   <button
                     onClick={createPost}
                     disabled={!postText.trim()}
-                    className="flex items-center gap-2 rounded-xl bg-black px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Send size={14} />
                     Publish
                   </button>
+
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Feed */}
+          {/* FEED POSTS */}
           <div className="space-y-4">
+
             {feed.map((post) => (
               <article
                 key={post.id}
-                className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition hover:border-neutral-300 sm:p-5"
+                className="rounded-2xl border border-border bg-surface p-4 shadow-sm transition hover:border-muted sm:p-5"
               >
+
                 <div className="flex items-start gap-3">
+
                   <div
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold ${post.color}`}
                   >
@@ -304,39 +338,46 @@ export default function HomePage() {
                       <span className="text-sm font-semibold">
                         {post.name}
                       </span>
-                      <span className="text-xs text-neutral-400">
+
+                      <span className="text-xs text-muted">
                         {post.username}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-neutral-400">
+
+                    <p className="mt-0.5 text-xs text-muted">
                       {post.time}
                     </p>
                   </div>
 
                   <button
-                    className="rounded-lg p-2 text-neutral-400 hover:bg-neutral-100"
+                    className="rounded-lg p-2 text-muted hover:bg-surface-hover"
                     aria-label="More options"
                   >
                     <MoreHorizontal size={19} />
                   </button>
+
                 </div>
 
                 <div className="mt-4">
-                  <span className="mb-3 inline-flex rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-medium text-neutral-600">
+
+                  <span className="mb-3 inline-flex rounded-full bg-surface-hover px-3 py-1 text-[11px] font-medium text-muted">
                     {post.category}
                   </span>
-                  <p className="text-sm leading-7 text-neutral-700">
+
+                  <p className="text-sm leading-7">
                     {post.content}
                   </p>
+
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center gap-5 border-t border-neutral-100 pt-4">
+                <div className="mt-5 flex flex-wrap items-center gap-5 border-t border-border pt-4">
+
                   <button
                     onClick={() => toggleLike(post.id)}
                     className={`flex items-center gap-2 text-xs transition ${
                       liked.includes(post.id)
                         ? "font-semibold text-red-500"
-                        : "text-neutral-500 hover:text-red-500"
+                        : "text-muted hover:text-red-500"
                     }`}
                   >
                     <Heart
@@ -346,86 +387,97 @@ export default function HomePage() {
                     {post.likes + (liked.includes(post.id) ? 1 : 0)}
                   </button>
 
-                  <button className="flex items-center gap-2 text-xs text-neutral-500 hover:text-black">
+                  <button className="flex items-center gap-2 text-xs text-muted hover:text-foreground">
                     <MessageSquare size={17} />
                     {post.comments}
                   </button>
 
-                  <button className="flex items-center gap-2 text-xs text-neutral-500 hover:text-black">
+                  <button className="flex items-center gap-2 text-xs text-muted hover:text-foreground">
                     <Share2 size={17} />
                     {post.shares}
                   </button>
 
                   <button
-                    className="ml-auto text-neutral-400 hover:text-black"
+                    className="ml-auto text-muted hover:text-foreground"
                     aria-label="Bookmark post"
                   >
                     <Bookmark size={17} />
                   </button>
+
                 </div>
               </article>
             ))}
+
           </div>
 
           <div className="py-10 text-center">
-            <Globe2 className="mx-auto mb-3 text-neutral-300" size={24} />
-            <p className="text-xs text-neutral-400">
-              You're all caught up.
+            <Globe2 className="mx-auto mb-3 text-muted" size={24} />
+            <p className="text-xs text-muted">
+              You&apos;re all caught up.
             </p>
           </div>
+
         </section>
 
-        {/* Right sidebar */}
+        {/* RIGHT SIDEBAR */}
         <aside className="hidden space-y-5 p-5 lg:block">
 
-          {/* Welcome */}
-          <div className="rounded-2xl bg-neutral-950 p-5 text-white">
+          {/* WELCOME */}
+          <div className="rounded-2xl bg-foreground p-5 text-background">
             <div className="flex items-center gap-2">
               <Sparkles size={17} />
               <span className="text-xs font-semibold uppercase tracking-wider">
                 Welcome to OpenWindow
               </span>
             </div>
+
             <h2 className="mt-4 text-xl font-bold leading-7">
               Open your world to new possibilities.
             </h2>
-            <p className="mt-3 text-xs leading-6 text-neutral-400">
+
+            <p className="mt-3 text-xs leading-6 opacity-60">
               A space for ideas, meaningful connections and communities.
             </p>
           </div>
 
-          {/* Trending */}
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+          {/* TRENDING */}
+          <div className="rounded-2xl border border-border bg-surface p-5">
+
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-sm font-bold">Trending Topics</h2>
-              <TrendingUp size={17} className="text-neutral-400" />
+              <TrendingUp size={17} className="text-muted" />
             </div>
 
             <div className="space-y-4">
               {trends.map((trend, index) => (
-                <button
+                <Link
                   key={trend.tag}
+                  href={`/search?q=${encodeURIComponent(trend.tag)}`}
                   className="flex w-full items-center gap-3 text-left"
                 >
-                  <span className="text-xs font-semibold text-neutral-300">
+                  <span className="text-xs font-semibold text-muted">
                     0{index + 1}
                   </span>
+
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1 text-xs font-semibold">
                       <Hash size={12} />
                       {trend.tag}
                     </p>
-                    <p className="mt-1 text-[11px] text-neutral-400">
+
+                    <p className="mt-1 text-[11px] text-muted">
                       {trend.posts}
                     </p>
                   </div>
-                </button>
+                </Link>
               ))}
             </div>
+
           </div>
 
-          {/* Communities */}
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+          {/* COMMUNITIES */}
+          <div className="rounded-2xl border border-border bg-surface p-5">
+
             <h2 className="mb-4 text-sm font-bold">
               Communities to Explore
             </h2>
@@ -433,7 +485,8 @@ export default function HomePage() {
             <div className="space-y-4">
               {suggestions.map((group) => (
                 <div key={group.name} className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-xs font-bold">
+
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-hover text-xs font-bold">
                     {group.initials}
                   </div>
 
@@ -441,68 +494,91 @@ export default function HomePage() {
                     <p className="truncate text-xs font-semibold">
                       {group.name}
                     </p>
-                    <p className="mt-1 text-[10px] text-neutral-400">
+
+                    <p className="mt-1 text-[10px] text-muted">
                       {group.members}
                     </p>
                   </div>
 
                   <button
-                    onClick={() =>
-                      setFollowing((current) =>
-                        current.includes(group.name)
-                          ? current.filter((name) => name !== group.name)
-                          : [...current, group.name]
-                      )
-                    }
-                    className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[10px] font-semibold hover:bg-neutral-100"
+                    onClick={() => toggleFollow(group.name)}
+                    className="rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold hover:bg-surface-hover"
                   >
                     {following.includes(group.name) ? "Joined" : "Join"}
                   </button>
+
                 </div>
               ))}
             </div>
 
-            <button className="mt-5 w-full border-t border-neutral-100 pt-4 text-xs font-semibold text-neutral-500 hover:text-black">
-              Explore all communities
-            </button>
+            <Link
+              href="/communities"
+              className="mt-5 block w-full border-t border-border pt-4 text-xs font-semibold text-muted hover:text-foreground"
+            >
+              Explore all communities →
+            </Link>
+
           </div>
 
-          {/* Footer */}
-          <div className="px-2 text-[11px] leading-6 text-neutral-400">
+          {/* FOOTER */}
+          <div className="px-2 text-[11px] leading-6 text-muted">
+
             <div className="flex flex-wrap gap-x-3">
-              <a href="#" className="hover:text-black">About</a>
-              <a href="#" className="hover:text-black">Privacy</a>
-              <a href="#" className="hover:text-black">Terms</a>
-              <a href="#" className="hover:text-black">Help</a>
+              <Link href="/about" className="hover:text-foreground">
+                About
+              </Link>
+
+              <Link href="/privacy" className="hover:text-foreground">
+                Privacy
+              </Link>
+
+              <Link href="/terms" className="hover:text-foreground">
+                Terms
+              </Link>
+
+              <Link href="/help" className="hover:text-foreground">
+                Help
+              </Link>
             </div>
-            <p className="mt-2">© 2026 OpenWindow. All rights reserved.</p>
+
+            <p className="mt-2">
+              © 2026 OpenWindow. All rights reserved.
+            </p>
+
             <p>Connect. Share. Discover. Belong.</p>
+
           </div>
+
         </aside>
+
       </div>
 
-      {/* Mobile navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex justify-around border-t border-neutral-200 bg-white px-2 py-3 lg:hidden">
+      {/* MOBILE NAVIGATION */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 flex justify-around border-t border-border bg-background px-2 py-3 lg:hidden">
+
         {navigation.slice(0, 5).map((item) => {
           const Icon = item.icon;
-          const active = activeTab === item.label;
 
           return (
-            <button
-              key={item.label}
-              onClick={() => setActiveTab(item.label)}
+            <Link
+              key={item.href}
+              href={item.href}
               className={`flex flex-col items-center gap-1 px-3 ${
-                active ? "text-black" : "text-neutral-400"
+                item.label === "Home"
+                  ? "text-primary"
+                  : "text-muted"
               }`}
             >
               <Icon size={19} />
-              <span className="text-[9px] font-medium">{item.label}</span>
-            </button>
+              <span className="text-[9px] font-medium">
+                {item.label}
+              </span>
+            </Link>
           );
         })}
+
       </nav>
 
-      <div className="h-16 lg:hidden" />
     </main>
   );
 }
